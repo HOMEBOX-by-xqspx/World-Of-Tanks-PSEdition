@@ -1,5 +1,8 @@
 # World of Tanks Legacy — PlayStation 3
 
+<img width="480" height="320" alt="WoT Legacy 316_1" src="https://github.com/user-attachments/assets/b965b4eb-9f86-439a-969c-0d19a15a8a76" />
+<img width="480" height="320" alt="WoT Legacy 316_2" src="https://github.com/user-attachments/assets/33ea3e1b-3fc8-44dd-af1f-60da77a629ab" />
+
 A native PlayStation 3 homebrew project inspired by World of Tanks 0.8.2, with offline battles, controller support, a garage, vehicle research, and an RSX renderer.
 
 This repository contains the game's C++ code, shaders, asset conversion tools, build scripts, localization, and host checks. Original World of Tanks client files, converted game assets, SDKs, and compiled packages are supplied separately.
