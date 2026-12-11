@@ -1,0 +1,8 @@
+void main(float3 p:POSITION,float2 uv:TEXCOORD0,uniform float4x4 mvp,uniform float4 trackMotion,uniform float4 hudMode,out float4 pos:POSITION,out float2 tex:TEXCOORD0,out float4 tint:TEXCOORD1){
+ tint=float4(1,1,1,1);
+ if(hudMode.x>0.5){if(p.z>3.5&&p.z<4.5)tint=float4(0.42,1.0,0.38,1);else if(p.z>4.5&&p.z<5.5)tint=float4(1.0,0.39,0.36,1);if(p.z>5.5&&p.z<6.5)tint=float4(0,0,0,0.15);else if(p.z>6.5&&p.z<7.5)tint=float4(-1,0,0,0.55);p.z=0;}
+ pos=mul(mvp,float4(p,1.0));
+ // Independent signed belt travel; chassis positions distinguish the two sides.
+ if(trackMotion.z>1.5)tex=uv+trackMotion.xy;
+ else tex=uv+float2(0,lerp(trackMotion.x,trackMotion.y,step(0.0,p.x))*trackMotion.z);
+}

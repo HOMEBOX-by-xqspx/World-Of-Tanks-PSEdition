@@ -1,0 +1,1 @@
+void main(float2 uv:TEXCOORD0,uniform sampler2D diffuseMap,out float4 color:COLOR){color=tex2D(diffuseMap,uv);}

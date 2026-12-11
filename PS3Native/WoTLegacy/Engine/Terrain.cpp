@@ -1,0 +1,9 @@
+#include "AssetPaths316.hpp"
+#include "Terrain.hpp"
+#include <fstream>
+#include <cmath>
+#include <algorithm>
+static bool read32(std::istream& f,uint32_t& v){unsigned char b[4]; if(!f.read(reinterpret_cast<char*>(b),4))return false; v=(uint32_t(b[0])<<24)|(uint32_t(b[1])<<16)|(uint32_t(b[2])<<8)|b[3];return true;}
+static int32_t signed32(uint32_t v){return v<=0x7fffffffU?int32_t(v):int32_t(int64_t(v)-4294967296LL);}
+bool Terrain::load(const std::string& path){std::ifstream f(assetFile316(path),std::ios::binary);char magic[4];uint32_t n,x,z,v;decltype(tiles) tmp;if(!f.read(magic,4)||std::string(magic,4)!="HBW1"||!read32(f,n)||n==0||n>1024)return false;for(uint32_t i=0;i<n;++i){if(!read32(f,x)||!read32(f,z))return false;int a=signed32(x),b=signed32(z);if(a< -10000||a>10000||b< -10000||b>10000)return false;std::array<int32_t,1089> grid;for(auto& h:grid){if(!read32(f,v))return false;h=signed32(v);}if(!tmp.emplace(std::make_pair(a,b),grid).second)return false;}if(f.peek()!=EOF)return false;tiles.swap(tmp);return true;}
+bool Terrain::height(float x,float z,float& y)const{if(!std::isfinite(x)||!std::isfinite(z)||std::abs(x)>1000100||std::abs(z)>1000100)return false;int tx=int(std::floor(x/100)),tz=int(std::floor(z/100));auto it=tiles.find({tx,tz});if(it==tiles.end()){for(int dz=0;dz<=1&&it==tiles.end();++dz)for(int dx=0;dx<=1&&it==tiles.end();++dx){if((dx&&x!=tx*100)||(dz&&z!=tz*100))continue;it=tiles.find({tx-dx,tz-dz});}if(it==tiles.end())return false;}float u=(x-it->first.first*100)/3.125f,v=(z-it->first.second*100)/3.125f;int i=std::min(31,std::max(0,int(u))),j=std::min(31,std::max(0,int(v)));float a=u-i,b=v-j;const auto& g=it->second;float h00=g[j*33+i],h10=g[j*33+i+1],h01=g[(j+1)*33+i],h11=g[(j+1)*33+i+1];y=(a+b<=1?h00+a*(h10-h00)+b*(h01-h00):h11+(1-a)*(h01-h11)+(1-b)*(h10-h11))/1000;return true;}

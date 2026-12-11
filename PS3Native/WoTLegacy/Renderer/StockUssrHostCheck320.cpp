@@ -1,0 +1,25 @@
+#include "VehicleMenu320.hpp"
+#include "BattleUi316.hpp"
+#include "Hangar27.hpp"
+#include <cassert>
+#include <filesystem>
+#include <iostream>
+
+int main(int argc,char** argv){
+ assert(argc==2);auto temp=std::filesystem::path(argv[1]);auto root=temp.parent_path().parent_path();auto dir=(root/"PS3Native/WoTLegacy/Build/RSX316/package_assets/USRDIR/Runtime").generic_string();
+ auto preview=[&](const char* name,const Hud26& h){std::ofstream f(temp/(std::string("preview_")+name+".bin"),std::ios::binary);uint32_t n=h.count;f.write((const char*)&n,4);f.write((const char*)h.v.data(),n*4*sizeof(TankVertex));};
+ unsigned classes[5]={};
+ for(unsigned i=0;i<VehicleCatalog320::Count;++i){const auto& v=VehicleCatalog320::get(i);assert(v.kind<5);++classes[v.kind];assert(v.hp>0&&v.forward>0&&v.reload>0&&v.pitchMin<v.pitchMax&&v.yawMin<v.yawMax);TankMesh mesh;assert(mesh.load(dir+"/"+v.mesh));assert(mesh.parts.size()<64);for(const auto& p:mesh.parts){assert(!p.texture.empty());assert(std::filesystem::exists(assetFile316(dir+"/"+p.texture)));}
+  RsxScene scene;assert(scene.load(dir,{},&v));scene.controls.enabled=true;scene.controls.minPitch=v.pitchMin;scene.controls.maxPitch=v.pitchMax;scene.controls.yawRate=v.yawRate;scene.controls.pitchRate=v.pitchRate;assert(scene.enablePhysics(dir)&&scene.body.spec==&v);auto height=[&](float x,float z,float& y){return scene.renderHeight(x,z,y);};Bots25 bots;assert(bots.spawn(height,scene.collision,scene.body,true)==3&&bots.playerHP==int(v.hp));for(const auto& b:bots.bots)assert(b.hp==int(v.hp)&&b.maxHP==int(v.hp)&&b.body.spec==&v&&b.gun.reloadSeconds==v.reload);
+  Ammo316 ammo;ammo.configure(v);unsigned total=0;for(unsigned n:ammo.count)total+=n;assert(total==ammo.capacity&&ammo.available());assert(ammo.projectile().speed>0&&ammo.projectile().gravity>0);
+  RVec p{},d{};assert(scene.muzzle(p,d));assert(std::isfinite(p.x+p.y+p.z+d.x+d.y+d.z));assert(std::abs(d.x*d.x+d.y*d.y+d.z*d.z-1)<.001f);scene.sniper=true;float px=0,py=0;auto camera=scene.matrix(RBatch{},1280.f/720);assert(Hud26::project(camera,{p.x+d.x*100,p.y+d.y*100,p.z+d.z*100},px,py));assert(std::abs(px-640)<1&&std::abs(py-360)<1);scene.sniper=false;
+  for(unsigned j=0;j<120;++j)scene.step(0,0,1,1,1.f/60);assert(scene.pitch<=v.pitchMax+.001f&&scene.turret<=v.yawMax+.001f);for(unsigned j=0;j<240;++j)scene.step(0,0,-1,-1,1.f/60);assert(scene.pitch>=v.pitchMin-.001f&&scene.turret>=v.yawMin-.001f);
+  Combat24 gun;auto initial=scene.body;Session27::reset(scene,bots,gun,initial);assert(scene.body.spec==&v&&gun.reloadSeconds==v.reload&&bots.playerHP==int(v.hp));gun.shotSpeed=ammo.projectile().speed;gun.shotGravity=ammo.projectile().gravity;unsigned contacts=0;gun.stepTarget(scene.collision,height,true,p,d,true,1.f/60,[&](RVec){++contacts;return false;});assert(gun.shots==1&&gun.flightGravity==gun.shotGravity);assert(std::isfinite(gun.v.x+gun.v.y+gun.v.z));
+  Hud26 hud;BattleUi316::garage(hud,Progress316{},false,0,&v);assert(hud.count>0&&hud.count<Hud26::MaxQuads);if(i==13)preview("garage_ms1",hud);if(i==49)preview("garage_t62a",hud);BattleUi316::battle(hud,Session27{},scene,bots,gun,Round316{},camera,ammo);assert(hud.count>0&&hud.count<Hud26::MaxQuads);if(i==15)preview("battle_su18",hud);
+  std::cout<<"PASS STOCK "<<i<<" "<<v.id<<" model/textures/spawn/HP/ammo/aim/muzzle/reload/HUD\n";
+ }
+ assert(VehicleCatalog320::Count==253);unsigned sum=0;for(unsigned c:classes)sum+=c;assert(sum==VehicleCatalog320::Count);
+ auto path=(temp/"vehicle320_test.dat").string();std::filesystem::remove(path);std::filesystem::remove(path+".bak");VehicleChoice320 a;assert(LocalStore316::save(path,a));a.selected=64;assert(LocalStore316::save(path,a));VehicleChoice320 b;b.load(path);assert(b.selected==64);auto bytes=b.encode();bytes[8]=1;assert(!VehicleChoice320::decode(bytes,b));FILE* f=std::fopen(path.c_str(),"wb");assert(f);std::fputc(0,f);std::fclose(f);b.load(path);assert(b.selected==0);
+ VehicleMenu320 menu;StickInput pad;menu.show(62,pad);Hud26 choiceHud;menu.compose(choiceHud);assert(choiceHud.count<Hud26::MaxQuads);preview("vehicle_menu",choiceHud);menu.show(0,pad);pad.up=true;menu.update(pad,false,a,path);assert(menu.cursor==VehicleCatalog320::Count-1);menu.update(pad,false,a,path);assert(menu.cursor==VehicleCatalog320::Count-1);pad.clear();menu.update(pad,false,a,path);pad.r1=true;menu.update(pad,false,a,path);assert(menu.cursor==VehicleCatalog320::Count-1);pad.clear();menu.update(pad,false,a,path);pad.down=true;menu.update(pad,false,a,path);assert(menu.cursor==0);pad.clear();menu.update(pad,false,a,path);pad.cross=true;assert(menu.update(pad,false,a,path)&&a.selected==0&&!menu.open);menu.show(0,pad);assert(!menu.update(pad,false,a,path)&&menu.open);pad.clear();menu.update(pad,false,a,path);pad.down=true;menu.update(pad,false,a,path);pad.clear();menu.update(pad,false,a,path);pad.cross=true;assert(!menu.update(pad,false,a,(temp/"missing"/"vehicle.dat").string())&&menu.open&&menu.error&&a.selected==0);
+ std::cout<<"PASS 253-stock six-country roster, independent 96-bit choice record, corruption recovery, held input, boundary navigation, durable save failure\n";
+}

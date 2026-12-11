@@ -1,0 +1,1 @@
+void main(out float4 color:COLOR){color=float4(1.0,0.04,0.02,1.0);}

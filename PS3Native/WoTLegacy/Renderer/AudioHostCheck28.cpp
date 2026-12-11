@@ -1,0 +1,4 @@
+#include "AudioMixer28.hpp"
+#include <cassert>
+#include <iostream>
+int main(int argc,char** argv){assert(argc==2);AudioMixer28 m;assert(m.load(argv[1]));assert(m.bytes>0&&m.bytes<=16*1024*1024);float block[512];m.mix(block);for(float f:block)assert(f==0);m.loop(0,AudioMixer28::Hangar,.55f);double energy=0;for(int i=0;i<40;i++){m.mix(block);for(float f:block){assert(std::isfinite(f)&&std::abs(f)<=1);energy+=f*f;}}assert(energy>0);m.clear();m.shot(AudioMixer28::HangarFx,.5f,-1);energy=0;for(int i=0;i<20;i++){m.mix(block);for(int j=0;j<256;j++){energy+=block[2*j]*block[2*j];assert(block[2*j+1]==0);}}assert(energy>0);for(int i=0;i<400;i++)m.mix(block);for(float f:block)assert(f==0);m.loop(0,AudioMixer28::HangarFx,.5f,1.2f);for(int i=0;i<500;i++)m.mix(block);assert(m.voices[0].id>=0);m.clear();m.mix(block);for(float f:block)assert(f==0);std::cout<<"PASS: original PCM load, stereo mix, pan, one-shot end, loop, clear\n";}

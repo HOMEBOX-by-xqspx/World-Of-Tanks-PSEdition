@@ -1,0 +1,1 @@
+void main(float2 tex:TEXCOORD0,float2 detail:TEXCOORD1,float3 illumination:TEXCOORD2,uniform sampler2D diffuseMap,uniform sampler2D detailMap,out float4 color:COLOR){float3 base=tex2D(diffuseMap,tex).rgb;float3 layer=tex2D(detailMap,detail).rgb;color=float4(saturate(base*(0.5+layer)*illumination),1.0);}

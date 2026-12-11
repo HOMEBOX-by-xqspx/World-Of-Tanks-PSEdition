@@ -1,0 +1,3 @@
+# Python dependencies used by the asset preparation pipeline.
+numpy
+Pillow

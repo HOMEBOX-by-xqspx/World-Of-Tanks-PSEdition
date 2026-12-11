@@ -1,0 +1,4 @@
+#include "AudioMixer282.hpp"
+#include <cassert>
+#include <iostream>
+int main(int argc,char**argv){assert(argc==2);using M=AudioMixer28;M m;assert(m.load(argv[1]));assert(m.bytes>0&&m.bytes<=28*1024*1024);float b[512];m.loop(4,M::LobbyMusic,.2f);m.mix(b);double e=0;for(float f:b){assert(std::isfinite(f)&&std::abs(f)<=1);e+=f*f;}assert(e>0);m.clear();m.loop(5,M::Run,.2f,1,-1);m.mix(b);e=0;for(int j=0;j<256;++j){assert(b[j*2+1]==0);e+=b[j*2]*b[j*2];}assert(e>0);m.loop(5,M::Run,0,1,-1);m.mix(b);for(float f:b)assert(f==0);m.clear();assert(m.shot(M::Hit1,.5f));assert(m.shot(M::Kill1,.5f));assert(!m.shot(M::Hit2,.5f));assert(m.shot(M::Victory,.5f));assert(m.voices[8].id==M::Victory);for(unsigned j=0;j<15;++j)assert(m.shot(M::Gun,.1f));assert(!m.shot(M::Gun,.1f));m.clear();m.mix(b);for(float f:b)assert(f==0);std::cout<<"PASS: PCM budget, music, positional bot engine, muted loop, speech priority, voice pool and clear\n";}

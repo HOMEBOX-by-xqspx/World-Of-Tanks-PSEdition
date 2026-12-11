@@ -1,0 +1,8 @@
+void main(float3 p:POSITION,float3 normal:NORMAL,uniform float4x4 mvp,uniform float4 screenScale,out float4 pos:POSITION){
+ pos=mul(mvp,float4(p,1.0));
+ float4 n=mul(mvp,float4(normal,0.0));
+ float2 direction=n.xy*pos.w-pos.xy*n.w;
+ float2 pixels=direction/screenScale.xy;
+ pixels=pixels*rsqrt(max(dot(pixels,pixels),0.000001));
+ pos.xy+=pixels*screenScale.xy*screenScale.z*pos.w;
+}
