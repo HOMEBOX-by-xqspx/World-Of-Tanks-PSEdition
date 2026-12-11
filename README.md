@@ -159,27 +159,3 @@ Do not commit SDKs, original game files, converted assets, saves, logs, build di
 World of Tanks and its original content belong to their respective rights holders. This is an unofficial homebrew project with no affiliation or endorsement implied. Original client resources and external tools are not distributed here.
 
 This export does not assign a new license to the source code or grant rights to original game content. No project-wide open-source license has been selected in this snapshot. Any external components you obtain separately retain their own licenses.
-
-## Preparing the GitHub repository
-
-Upload the **contents of this folder** as the repository root, so that this README appears on the main page. Keep large game data and packages outside Git history.
-
-If using Git from this folder, initialize and review the local commit first:
-
-```powershell
-git init
-git add .
-git status --short
-git diff --cached --stat
-git commit -m "Add RSX316 Memory364 source snapshot"
-git branch -M main
-```
-
-Create an empty GitHub repository without an initial README, license, or gitignore, then add its actual URL and push:
-
-```powershell
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git push -u origin main
-```
-
-Replace the example URL with your repository URL. This prepared export has not been published or pushed automatically.
